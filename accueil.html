@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+</head>
+  <meta charset="UTF-8">
+  <title>accueil - kévia</title>
+  <link rel="stylesheet" href="style.css">
+</html>
+<body>
+    <div class="carte">
+    <h1>bienvenue sur kévia 🎉</h1>
+    <button type="button">Se déconnecter</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const client = supabase.createClient(
+    "https://lfrcjdzdqbzhhdkioycb.supabase.co",
+    "sb_publishable_XKDbvLr6XO8WUngURGmvPw_-vXDuIwA"
+  );
+  client.auth.getSession().then(({ data}) => {
+    if (!data.session) window.location.href = "connexion.html";
+  });
+  client.auth.getUser().then(async ({ data }) => {
+    if (!data.user) return;
+    let nom = data.user.user_metadata.nom;
+    if (!nom) {
+      nom = prompt("Quel est ton nom ?");
+      if (nom) await client.auth.updateUser({ data: { nom } });
+    }
+    if (nom) document.querySelector("h1").textContent ="Bienvenue, " + nom;
+    if (nom) await client.from("profils").upsert({ id: data.user.id, nom });
+    const { data: membres } = await client.from("profils").select("id, nom");
+    if (membres) {
+        const liste = document.createElement("p");
+        liste.style.whiteSpace = "pre-line";
+        liste.textContent = "Membres :\n" + membres.map(m => m.nom).join("\n");
+        document.querySelector(".carte").appendChild(liste);
+        const moi = data.user.id;
+        membres.forEach(m => {
+            const b = document.createElement("button");
+            b.textContent = "Ecrire à " + m.nom;
+            b.onclick = async () => {
+                const { data: msgs } = await client.from("messages")
+                 .select("texte, expediteur")
+                 .or("expediteur.eq." + m.id + ",destinataire.eq." + m.id)
+                 .order("id");
+                const anciens = (msgs || []).map(x =>
+                    (x.expediteur === moi ? "Moi : " : "Ami : ") + x.texte
+                ).join("\n");
+                const texte = prompt(anciens +"\nTon message :");
+                if (!texte) return;
+                const { error } = await client.from("messages")
+                  .insert({ destinataire: m.id, texte });
+                alert(error ? error .message : "Message envoyé 👏🏻 ");
+            };
+            b.onclick = () => location.href = "discussion.html?id=" + m.id + "&nom=" + m.nom;
+            document.querySelector(".carte").appendChild(b);
+        });
+    }
+  });
+  document.querySelector("button").onclick = async () => {
+    await client.auth.signOut();
+    window.location.href = "connexion.html";
+  };
+ </script>
+</body>
+</html>

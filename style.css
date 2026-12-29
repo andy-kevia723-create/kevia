@@ -1,0 +1,79 @@
+/* Apparence générale de kévia */
+bodY { 
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+    background-color: #d4edda;
+    color: #222;
+    text-align: center;
+}
+
+/* En-tete de l'application */
+header {
+    background-color : #075e54;
+    color: white ;
+    padding: 20px;
+    text-align: center;
+
+}
+
+/* Zone princpale */
+main {
+    padding: 20PX ;
+    text-align: center ;
+}
+
+/* Boutons */
+button {
+    background-color: #075e54;
+    color: White;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: 0.3s;
+    display: block;
+    margin: 20px auto;
+
+}
+
+/* Effet au passage de la souris */
+button:hover {
+    background-color: #128c7e;
+    transform: scale(1.05);
+}
+  
+h1 {
+    color: #075e54;
+    font-size: 40px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+ h2 {
+    color: #075e54;
+    font-size: 24px;
+    text-align: center;
+    margin-bottom: 15px;
+ }
+
+.carte {
+    background-color: white;
+    max-width: 400px;
+    margin: 60px auto;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px 
+rgba(0, 0, 0, 0.5);
+}
+
+p {
+    color: #075e54;
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: center;
+    margin-bottom: 25px;
+}
