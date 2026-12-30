@@ -42,7 +42,7 @@
 
   async function charger() {
     const { data, error } = await client.from("messages")
-      .select("id, texte, expediteur")
+      .select("id, texte, expediteur, cree_le")
       .or(`and(expediteur.eq.${moi},destinataire.eq.${ami}),and(expediteur.eq.${ami},destinataire.eq.${moi})`)
       .order("id");
     if (error) return;
@@ -54,6 +54,7 @@
       const bulle = document.createElement("div");
       bulle.className = m.expediteur === moi ? "bulle moi" : "bulle";
       bulle.textContent = m.texte;
+      bulle.textContent += "\n" + new Date(m.cree_le).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
       fil.appendChild(bulle);
     }
     fil.scrollTop = fil.scrollHeight;
