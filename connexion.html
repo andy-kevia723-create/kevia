@@ -47,7 +47,7 @@ id="password" placeholder="Entre ton mot de passe">
         
         btncompte.onclick = async ( ) => {
             const { error } = await client.auth.signUp(identifiants());
-            alert(error ? error.message :"verifie ta boite e-mail !");
+            alert(error ? error.message :"compte créé ! touche se connecter.");
         };
 
         btnconnexion.onclick = async () => {
