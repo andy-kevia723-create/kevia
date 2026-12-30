@@ -13,6 +13,8 @@
   #fil { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
   .bulle { max-width: 80%; padding: 8px 12px; border-radius: 12px; background: white; align-self: flex-start; white-space: pre-wrap; overflow-wrap: anywhere; }
   .moi { background: #075e54; color: white; align-self: flex-end; }
+  .heure { display: block; font-size: 11px; opacity: .65; text-align: right; margin-top: 3px; }
+  .jour { align-self: center; background: white; color: #55655f; font-size: 12px; padding: 4px 12px; border-radius: 12px; margin: 8px 0; }
   form { display: flex; gap: 8px; padding: 10px; }
   input { flex: 1; min-width: 0; padding: 12px; border: 1px solid #075e54; border-radius: 24px; font-size: 16px; }
   button { background: #075e54; color: white; border: 0; border-radius: 24px; padding: 0 18px; font-weight: bold; cursor: pointer; }
@@ -40,6 +42,14 @@
   const champ = document.getElementById("champ");
   let moi, dernier = "";
 
+  function nomDuJour(date) {
+    const hier = new Date();
+    hier.setDate(hier.getDate() - 1);
+    if (date.toDateString() === new Date().toDateString()) return "Aujourd’hui";
+    if (date.toDateString() === hier.toDateString()) return "Hier";
+    return date.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  }
+
   async function charger() {
     const { data, error } = await client.from("messages")
       .select("id, texte, expediteur, cree_le")
@@ -50,11 +60,24 @@
     if (etat === dernier) return;
     dernier = etat;
     fil.textContent = data.length ? "" : "Aucun message. Écris le premier !";
+    let jourAvant = "";
     for (const m of data) {
+      const date = new Date(m.cree_le);
+      const jour = nomDuJour(date);
+      if (jour !== jourAvant) {
+        const separateur = document.createElement("div");
+        separateur.className = "jour";
+        separateur.textContent = jour;
+        fil.appendChild(separateur);
+        jourAvant = jour;
+      }
       const bulle = document.createElement("div");
       bulle.className = m.expediteur === moi ? "bulle moi" : "bulle";
       bulle.textContent = m.texte;
-      bulle.textContent += "\n" + new Date(m.cree_le).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const heure = document.createElement("span");
+      heure.className = "heure";
+      heure.textContent = date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      bulle.appendChild(heure);
       fil.appendChild(bulle);
     }
     fil.scrollTop = fil.scrollHeight;
